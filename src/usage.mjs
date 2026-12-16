@@ -131,13 +131,16 @@ export function computeUsage(result, creds = {}) {
 
   // 主池窗口：used 必填（路由排序输入）；total=0 时不给 amount/limit（limit 必须 >0），
   // used 记 100（耗尽），账号仍参与路由（坑 24：一条非 aside 窗口都不剩 = 路由里不存在）。
+  // amount 必须为已用量（与 Magpie 其它供应商插件及前端 已用/剩余 切换口径一致）。
   const usedPct = total > 0 ? Math.round((used / total) * 10000) / 100 : 100
+  const usedRounded = Math.round(used * 100) / 100
+  const totalRounded = Math.round(total * 100) / 100
   const main = usageWindow({
-    name: "积分余额",
+    name: "积分",
     used: usedPct,
     display: `已用 ${fmtPoints(used)} / ${fmtPoints(total)} 积分`,
     unit: "积分",
-    ...(total > 0 ? { amount: remaining, limit: total } : {}),
+    ...(total > 0 ? { amount: usedRounded, limit: totalRounded } : {}),
     ...(earliest ? { runsOutAt: earliest.iso, runsOut: earliest.runsOut } : {}),
   })
 

@@ -52,10 +52,10 @@ test("分池：余额只算 dumate+active，comate 与 inactive 分期不进余�
 
   assert.equal(u.balance, "5609.76 积分")
   const main = u.windows[0]
-  assert.equal(main.name, "积分余额")
+  assert.equal(main.name, "积分")
   assert.notEqual(main.aside, true)
   assert.equal(main.limit, 5610)
-  assert.equal(main.amount, 5609.76)
+  assert.equal(main.amount, 0.24)
   assert.equal(main.display, "已用 0.24 / 5610 积分")
   assert.equal(u.user, "测试账号")
   assert.equal(u.signIn, "kept")
@@ -78,7 +78,7 @@ test("product 缺省按 dumate；usedPoints 十进制字符串精度", () => {
   delete p.product
   const u = computeUsage(overview({ subscription: [p] }), CREDS)
   assert.equal(u.balance, "100.25 积分")
-  assert.equal(u.windows[0].amount, 100.25)
+  assert.equal(u.windows[0].amount, 0.25)
   assert.equal(u.windows[0].limit, 100.5)
 })
 
