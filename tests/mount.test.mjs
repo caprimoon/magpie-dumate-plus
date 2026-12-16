@@ -184,6 +184,9 @@ test("authorize 立即返回（铁律 2）：桌面 B 形态 / 浏览器 opened 
   assert.ok(b.url.startsWith("https://login.bce.baidu.com/"))
   const m = await manual.authorize({})
   assert.equal(m.method, "code")
+  const mWithInput = await manual.authorize({ cookie: "bce-sessionid=FAKE" })
+  assert.equal(mWithInput.method, "auto")
+  assert.equal(mWithInput.opened, true)
   assert.ok(Array.isArray(manual.prompts) && manual.prompts.length > 0)
 })
 
@@ -220,6 +223,6 @@ test("图标两处一致：auth.icon === package.json magpie.icon", async () => 
   assert.ok(plugin.auth.icon.length <= 1024 * 1024)
   assert.equal(pkg.magpie.name, "百度搭子 DuMate")
   assert.ok(Buffer.byteLength(pkg.magpie.name, "utf8") <= 80)
-  assert.equal(pkg.name, "magpie-dumate-plus")
+  assert.equal(pkg.name, "opencode-dumate-auth")
   assert.ok(pkg.files.includes("vendor"))
 })

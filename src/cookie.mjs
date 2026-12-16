@@ -132,18 +132,23 @@ export function buildCookieHeader(cookies, hostname) {
 
 /**
  * csrftoken = 目标域 bce-user-info cookie 的值（去首尾引号）。
- * 官方 utils/cookie.js:127-144：hostname 与 domain 都必须存在且严格域匹配。
+ * 官方 utils/cookie.js:127-144：有 domain 时严格域匹配；
+ * 手动粘贴 Cookie（parseCookieHeader 不含 domain）在 hostname 存在时回退匹配无 domain 条目，
+ * 避免 POST 端点因 csrftoken 缺失/回退 uid 被百度拒成「登录凭证已过期」。
  * @param {object[]} cookies
  * @param {string} hostname
  * @returns {string} 没有则空串
  */
 export function extractCsrfToken(cookies, hostname) {
-  const found = (cookies ?? []).find((c) => {
-    if (c?.name !== "bce-user-info") return false
-    if (!hostname || !c.domain) return false
+  if (!hostname) return ""
+  const list = cookies ?? []
+  const matched = list.find((c) => {
+    if (c?.name !== "bce-user-info" || !c.value) return false
+    if (!c.domain) return false
     const domain = c.domain.startsWith(".") ? c.domain.slice(1) : c.domain
     return hostname === domain || hostname.endsWith("." + domain)
   })
+  const found = matched ?? list.find((c) => c?.name === "bce-user-info" && !c.domain && c.value)
   if (found && found.value) {
     return String(found.value).replace(/^["']+|["']+$/g, "")
   }

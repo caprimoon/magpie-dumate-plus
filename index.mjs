@@ -448,13 +448,15 @@ export const DumateAuthPlugin = async (ctx = {}, _options) => {
             },
           ],
           async authorize(inputs) {
+            const pasted = String(inputs?.cookie ?? "").trim()
             return {
               url: LOGIN_URL,
               instructions: "在浏览器登录 console.bce.baidu.com 后，从开发者工具复制完整 Cookie 请求头粘贴。",
-              method: "code",
+              method: pasted ? "auto" : "code",
               opened: true,
               async callback(code) {
-                const cookies = parseCookieHeader(code ?? inputs?.cookie ?? "")
+                const raw = (code && String(code).trim()) || pasted
+                const cookies = parseCookieHeader(raw)
                 const result = await finishLogin({ cookies, source: "manual" })
                 // 邀请收尾 + 单账号流水线已统一在 finishLogin 内（isLogin 触发）。
                 return result

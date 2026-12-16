@@ -13,7 +13,7 @@
 import { spawnSync } from "node:child_process"
 import { readFileSync, writeFileSync } from "node:fs"
 
-const PUBLISH_AS = "magpie-dumate-plus"
+const PUBLISH_AS = "opencode-dumate-auth"
 const file = new URL("../package.json", import.meta.url)
 const original = readFileSync(file, "utf8")
 const pkg = JSON.parse(original)

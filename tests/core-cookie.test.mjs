@@ -192,12 +192,28 @@ test("csrf：bce-user-info 值去首尾引号，严格域匹配", () => {
   )
 })
 
-test("csrf：无 domain / 无 hostname / 域不匹配 / 缺失都返回空串", () => {
+test("csrf：无 hostname / 域不匹配 / 缺失返回空串；手动 Cookie（无 domain）回退提取 bce-user-info", () => {
   const withDomain = [{ name: "bce-user-info", value: "v", domain: ".bce.baidu.com" }]
-  assert.equal(extractCsrfToken([{ name: "bce-user-info", value: "v" }], "console.bce.baidu.com"), "")
   assert.equal(extractCsrfToken(withDomain, ""), "")
   assert.equal(extractCsrfToken(withDomain, "www.dumate.cn"), "")
   assert.equal(extractCsrfToken([], "console.bce.baidu.com"), "")
+  // 手动粘贴的 Cookie 头（parseCookieHeader 不含 domain）：hostname 存在时回退提取并去引号
+  assert.equal(
+    extractCsrfToken(parseCookieHeader('bce-sessionid=FAKE; bce-user-info="2026-01-01T00:00:00Z|abc123"'), "console.bce.baidu.com"),
+    "2026-01-01T00:00:00Z|abc123",
+  )
+  assert.equal(extractCsrfToken([{ name: "bce-user-info", value: "v" }], ""), "")
+  // 同名同时存在带 domain 与无 domain 条目时，优先域匹配条目
+  assert.equal(
+    extractCsrfToken(
+      [
+        { name: "bce-user-info", value: "fallback" },
+        { name: "bce-user-info", value: "exact", domain: ".bce.baidu.com" },
+      ],
+      "console.bce.baidu.com",
+    ),
+    "exact",
+  )
 })
 
 // ── hasRequiredCookies / fingerprint / parseCookieHeader ─────────────

@@ -1,6 +1,6 @@
 {
-  "name": "magpie-dumate-plus",
-  "version": "0.1.37",
+  "name": "opencode-dumate-auth",
+  "version": "0.1.38",
   "description": "magpie / OpenCode provider plugin for Baidu DuMate (百度搭子): desktop-client cookie import, gateway chat with reasoning mapping, live model catalog, points quota and daily check-in.",
   "type": "module",
   "main": "./index.mjs",
@@ -48,11 +48,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MYCF711/magpie-dumate-plus.git"
+    "url": "git+https://github.com/caprimoon/magpie-dumate-plus.git"
   },
-  "homepage": "https://github.com/MYCF711/magpie-dumate-plus#readme",
+  "homepage": "https://github.com/caprimoon/magpie-dumate-plus#readme",
   "bugs": {
-    "url": "https://github.com/MYCF711/magpie-dumate-plus/issues"
+    "url": "https://github.com/caprimoon/magpie-dumate-plus/issues"
   },
   "engines": {
     "node": "^22.19.0 || >=24.0.0"

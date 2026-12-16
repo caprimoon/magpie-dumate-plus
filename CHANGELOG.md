@@ -3,6 +3,14 @@
 > 每个版本一节，**一条一行**，说用户能感知的变化。
 > 格式与规矩见 [UPDATING.md](./UPDATING.md)。
 
+## 0.1.38
+
+### 修复手动 Cookie 登录二次填写与签到/POST 请求误判登录过期
+
+1. **手动粘贴 Cookie 一步完成（消除多余的「验证码」二次输入框）**：`index.mjs` 中当第一步 `prompts` 已提供 `inputs.cookie` 时，返回 `method: "auto"` 直接进入校验，不再触发二次 `code` 输入框；未传入 `inputs.cookie` 时保留 `method: "code"` 兼容路径，并在 `callback` 中对空白 `code` 安全回退至 `inputs.cookie`。
+2. **修复手动 Cookie 缺少 `domain` 导致 `csrftoken` 提取失败、签到/任务/抽奖等 POST 请求触发误判过期**：`src/cookie.mjs` 的 `extractCsrfToken()` 在有 `domain` 时维持严格域匹配，无 `domain`（来自 `parseCookieHeader` 的手动粘贴 Cookie）且 `hostname` 存在时回退提取 `bce-user-info` 作为 `csrftoken`，避免回退写入 `bceAccountId` 被百度后端拒成「登录凭证已过期，请重新登录」。
+3. 发布包名更新为 `opencode-dumate-auth`（基于上游 `MYCF711/magpie-dumate-plus@0.1.37`），并补充 `tests/core-cookie.test.mjs` 与 `tests/mount.test.mjs` 回归测试。
+
 ## 0.1.37
 
 ### 诊断日志不再静默丢样本；更正 0.1.36 里三处把示例数值写成样本的表述

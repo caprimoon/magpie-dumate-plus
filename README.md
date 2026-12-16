@@ -3,7 +3,7 @@
 把百度「DuMate 搭子」（千帆桌面端个人版）的聊天模型接进 [magpie](https://usemagpie.ai) / OpenCode：
 复用你已有的登录态，走官方网关 `dumate-svc.baidu.com`，积分额度、每日签到、模型目录一并接管。
 
-- **包名（slug）**：`magpie-dumate-plus`
+- **包名（slug）**：`opencode-dumate-auth`（基于 [MYCF711/magpie-dumate-plus](https://github.com/MYCF711/magpie-dumate-plus) MIT 维护分支，修复手动 Cookie 二次填写与签到/POST 误判过期）
 - **provider id**：`dumate`（agent 里用 `dumate/<model>` 选模型）
 - **许可**：MIT（正文见 [LICENSE](./LICENSE)，第三方归属与官方依赖说明见 [NOTICE.md](./NOTICE.md)）
 
