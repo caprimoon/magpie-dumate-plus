@@ -3,6 +3,14 @@
 > 每个版本一节，**一条一行**，说用户能感知的变化。
 > 格式与规矩见 [UPDATING.md](./UPDATING.md)。
 
+## 0.1.40
+
+### 修复每日签到后频繁误报「已退出登录」（web 端 403 / 辅端异常误杀主账号）
+
+1. **`src/checkin.mjs` 不再把 web 端任意 `403` 误判为登录失效**：实测 `POST https://www.dumate.cn/api/dumate/points/loginBonus` 会返回 `HTTP 403 {"error":"forbidden"}`（WAF/端限制，非会话失效），原实现将所有 `403` 一律标为 `signIn: "expired"`。现对齐 `console-api.mjs` / `chat.mjs` 口径，仅 `401` 或明确包含登录失效文案时才判为 `expired`。
+2. **`src/routine.mjs` 辅端异常不再误杀正常主账号**：当主会话 `console` 签到正常（模型、额度、任务均可用）而仅辅端 `web` 失败或失效时，不再向 Magpie 上报 `checkin.signIn = "expired"`，避免每天零点签到领完积分后账号立刻被标红「已退出登录」。
+3. **`src/tasks.mjs` 同步收紧非 JSON 403 判定**：仅 `401` 或带登录失效文案的 `403` 标为 `session_expired`，WAF 403 页不再误杀账号。
+
 ## 0.1.39
 
 ### 修复主积分窗口名称与已用量字段写反问题

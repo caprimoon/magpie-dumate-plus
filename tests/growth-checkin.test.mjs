@@ -273,6 +273,35 @@ test("console 登录失效 → failed + signIn expired，且跳过任务环节",
   assert.equal(deps.calls.filter((c) => c.path === PATHS.tasks).length, 0)
 })
 
+test("web 端 403 forbidden 或 web 单独失效时，只要 console 成功绝不标 signIn expired", async () => {
+  const deps403 = makeDeps({
+    infoScript: [info({ totalPoints: "0" }), info({ totalPoints: "300", hasIssued: true, signInDays: [TODAY] })],
+    bonusScript: [true],
+    webRoutes: {
+      [`GET dumate.baidu.com${INFO}`]: () => jsonRes(info({ totalPoints: "0" })),
+      [`POST dumate.baidu.com${BONUS}`]: () =>
+        new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { "content-type": "application/json" } }),
+    },
+  })
+  const r403 = await createCheckin(deps403)(getAuth, "dumate")
+  assert.equal(r403.outcome, "claimed")
+  assert.equal(r403.credit, 300)
+  assert.notEqual(r403.signIn, "expired")
+
+  const depsWeb401 = makeDeps({
+    infoScript: [info({ totalPoints: "0" }), info({ totalPoints: "300", hasIssued: true, signInDays: [TODAY] })],
+    bonusScript: [true],
+    webRoutes: {
+      [`GET dumate.baidu.com${INFO}`]: () =>
+        new Response(JSON.stringify({ code: 401, message: "请重新登录" }), { status: 401, headers: { "content-type": "application/json" } }),
+    },
+  })
+  const rWeb401 = await createCheckin(depsWeb401)(getAuth, "dumate")
+  assert.equal(rWeb401.outcome, "claimed")
+  assert.equal(rWeb401.credit, 300)
+  assert.notEqual(rWeb401.signIn, "expired")
+})
+
 test("缺签到 Cookie → ineligible；getAuth 抛错 → failed", async () => {
   const deps = makeDeps({ creds: { ...CREDS, cookies: [], cookieHeader: "" } })
   const r = await createCheckin(deps)(getAuth, "dumate")

@@ -129,8 +129,9 @@ export function createRoutine(deps) {
     }
 
     // 同号互邀（cross_invite 默认关）：成功路径 best-effort，模块内部有界。
+    const primaryExpired = consoleSide ? consoleSide.outcome === "expired" : side.anyExpired
     let cross = null
-    if (deps.invite && ["claimed", "done", "inactive"].includes(side.outcome) && !side.anyExpired) {
+    if (deps.invite && ["claimed", "done", "inactive"].includes(side.outcome) && !primaryExpired) {
       try { cross = await deps.invite.crossInvite() } catch { cross = null }
     }
 
@@ -171,7 +172,9 @@ export function createRoutine(deps) {
     if (allDone && ["claimed", "done", "inactive"].includes(side.outcome)) {
       checkin.until = nextBeijingMidnightISO(at)
     }
-    if (side.anyExpired) checkin.signIn = "expired"
+    // 仅主会话（console；无 console 凭据时退回 web）真正失效才向宿主上报 signIn: "expired"，
+    // 防止辅端 web 403/失效把模型与主签到均正常的账号误标为「已退出登录」。
+    if (primaryExpired) checkin.signIn = "expired"
 
     return { steps, allDone, message: cardText(message), checkin }
   }

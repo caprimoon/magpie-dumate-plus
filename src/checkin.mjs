@@ -237,18 +237,19 @@ async function webRequest(fetchImpl, base, creds, path, { method = "GET", body }
   if (!j || typeof j !== "object") {
     const e = new Error(`web 端返回非 JSON（HTTP ${res.status}）`)
     e.status = res.status
-    if (LOGIN_RE.test(text) || res.status === 401 || res.status === 403) {
+    if (LOGIN_RE.test(text) || res.status === 401) {
       e.signIn = "expired"
-    } else {
-      e.captcha = true // HTML/非 JSON = 验证码形态，永不自动解
+    } else if (res.status !== 403) {
+      e.captcha = true // HTML/非 JSON = 验证码形态，永不自动解（403 WAF 禁入不误杀账号）
     }
     throw e
   }
   if (j.code === 0 && j.success !== false) return j.result
-  const e = new Error(String(j.message || `web 端业务错误 code ${j.code}`))
+  const e = new Error(String(j.message || j.error || `web 端业务错误 code ${j.code}`))
   e.status = res.status >= 400 ? res.status : 502
   e.bizCode = j.code
-  if (LOGIN_RE.test(e.message) || res.status === 401 || res.status === 403) e.signIn = "expired"
+  // 403 只有明确登录失效文案才标 expired；WAF / {"error":"forbidden"} 不误杀账号
+  if (LOGIN_RE.test(e.message) || res.status === 401) e.signIn = "expired"
   else if (looksLikeCaptcha(e.message)) e.captcha = true
   throw e
 }
